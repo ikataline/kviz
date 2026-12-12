@@ -419,11 +419,11 @@
          */
         const GOOGLE_FORM_CONFIG = {
             // Cseréld le a saját Google Űrlapod formResponse linkjére:
-            formActionUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfznK2B9t3y_PPDU72LReuWBFMrbWtA59d2wCZbjK0U7DVogQ/viewform?usp=pp_url&entry.1504112163=Kati&entry.674479176=50&entry.523135484=proba',
+            formActionUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfznK2B9t3y_PPDU72LReuWBFMrbWtA59d2wCZbjK0U7DVogQ/viewform?usp=pp_url',
             // Cseréld le az egyes mezők entry.XXXXXXXXX azonosítójára:
             entryStudentName: 'Tanuló neve:',
             entryScore: 'Elért pontszám:',
-            entryDetails: 'Részletes válaszok'
+            entryDetails: '  Részletes válaszok  '
         };
 
         let studentName = '';
@@ -1599,6 +1599,12 @@
                 return;
             }
 
+            // Automatikus URL javítás, ha esetleg viewform maradt a végén formResponse helyett
+            let cleanActionUrl = GOOGLE_FORM_CONFIG.formActionUrl.trim();
+            if (cleanActionUrl.includes('/viewform')) {
+                cleanActionUrl = cleanActionUrl.split('/viewform')[0] + '/formResponse';
+            }
+
             btn.disabled = true;
             btn.classList.add('opacity-60', 'cursor-not-allowed');
             btn.textContent = 'Küldés folyamatban...';
@@ -1607,17 +1613,20 @@
             const scoreSummary = `${score} / 10 pont (${percent}%)`;
             const detailsText = buildPlainTextReport();
 
-            const formData = new FormData();
-            formData.append(GOOGLE_FORM_CONFIG.entryStudentName, studentName);
-            formData.append(GOOGLE_FORM_CONFIG.entryScore, scoreSummary);
-            formData.append(GOOGLE_FORM_CONFIG.entryDetails, detailsText);
+            // A Google Űrlapok szabványos URLSearchParams formátumban várják az adatokat
+            const params = new URLSearchParams();
+            params.append(GOOGLE_FORM_CONFIG.entryStudentName, studentName);
+            params.append(GOOGLE_FORM_CONFIG.entryScore, scoreSummary);
+            params.append(GOOGLE_FORM_CONFIG.entryDetails, detailsText);
 
             try {
-                // A mode: 'no-cors' lehetővé teszi, hogy a böngésző hiba nélkül elküldje az adatokat a Google Űrlapnak
-                await fetch(GOOGLE_FORM_CONFIG.formActionUrl, {
+                await fetch(cleanActionUrl, {
                     method: 'POST',
                     mode: 'no-cors',
-                    body: formData
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+                    },
+                    body: params.toString()
                 });
 
                 isSubmittedToForm = true;

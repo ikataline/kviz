@@ -1,0 +1,1868 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informatika és IKT – Algoritmusok és Megoldott Feladatok Kvíz (IX. osztály)</title>
+    <!-- Inter betűtípus betöltése -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- jsPDF a PDF exportáláshoz -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Egyedi stílusok a flip card animációhoz, kódblokkokhoz és érintésbarát Drag & Drop elemekhez */
+        body {
+            background: linear-gradient(135deg, #f0f4ff 0%, #e5e9f7 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Flip Card 3D transzformációk */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Drag & Drop elemek */
+        .draggable-item {
+            touch-action: none;
+            user-select: none;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .draggable-item:active {
+            cursor: grabbing;
+            transform: scale(1.03);
+        }
+        .drop-zone {
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .drop-zone.drag-over {
+            background-color: #e0e7ff;
+            border-color: #4f46e5;
+        }
+
+        /* Pulzáló figyelmeztetés a timer végén */
+        @keyframes pulse-danger {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .timer-warning {
+            animation: pulse-danger 0.8s infinite;
+        }
+
+        /* Finom belépő animáció */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeSlideUp 0.35s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col justify-between">
+
+    <!-- Felső fejléc -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="bg-brand-600 text-white p-2.5 rounded-xl shadow-md">
+                    <!-- Kód ikon SVG -->
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg sm:text-xl text-slate-900 leading-tight">Informatika és IKT – IX. osztály</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">Megoldott feladatok · Elágazások és Ciklusok</p>
+                </div>
+            </div>
+            
+            <!-- Hangvezérlés gomb -->
+            <button id="sound-toggle" type="button" onclick="toggleSound()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition" title="Hanghatások ki/bekapcsolása">
+                <span id="sound-icon">🔊</span>
+                <span class="hidden sm:inline" id="sound-label">Hang: Be</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Fő tartalmi konténer -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- 1. KEZDŐKÉPERNYŐ -->
+        <section id="start-screen" class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-10 animate-fade-in">
+            <div class="max-w-3xl mx-auto text-center">
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-50 text-brand-700 font-semibold text-sm mb-4">
+                    <span>💻</span> Interaktív Tudáspróba · Bloom-taxonómia alapján
+                </span>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mb-4 tracking-tight">
+                    Algoritmusok, elágazások és ciklusok a gyakorlatban
+                </h2>
+                <p class="text-slate-600 text-base sm:text-lg mb-8 leading-relaxed">
+                    Teszteld tudásodat a tanult elágazási és ismétlő szerkezetekből, pszeudokódokból és Python-programokból! Minden indításkor egy <strong>20 feladatból álló bankból 10 véletlenszerűen kiválasztott</strong> és megkevert kérdést kapsz.
+                </p>
+
+                <!-- Információs kártyák -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 text-left">
+                    <div class="bg-indigo-50/70 border border-indigo-100 p-4 rounded-2xl">
+                        <div class="text-2xl mb-1">📋</div>
+                        <div class="font-bold text-slate-900">10 véletlen kérdés</div>
+                        <div class="text-sm text-slate-600">20 feladatból sorsolva, kevert válaszsorrenddel.</div>
+                    </div>
+                    <div class="bg-amber-50/70 border border-amber-100 p-4 rounded-2xl">
+                        <div class="text-2xl mb-1">⏱️</div>
+                        <div class="font-bold text-slate-900">30 mp / 50 mp időkeret</div>
+                        <div class="text-sm text-slate-600">Elméletnél 30 mp, kódolásnál és számolásnál 50 mp!</div>
+                    </div>
+                    <div class="bg-emerald-50/70 border border-emerald-100 p-4 rounded-2xl">
+                        <div class="text-2xl mb-1">🧩</div>
+                        <div class="font-bold text-slate-900">4 feladattípus</div>
+                        <div class="text-sm text-slate-600">Feleletválasztós, Fordítókártyák, Kiegészítés, Párosítás.</div>
+                    </div>
+                </div>
+
+                <!-- Tanuló nevének megadása (PDF exportáláshoz) -->
+                <div class="max-w-md mx-auto mb-8 text-left bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                    <div>
+                        <label for="student-name" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            Tanuló neve (kötelező a PDF és e-mail kimutatáshoz):
+                        </label>
+                        <input type="text" id="student-name" placeholder="Pl. Kovács Bence – IX. A" 
+                               class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-4 focus:ring-brand-500/20 outline-none text-base font-medium bg-white transition">
+                    </div>
+
+                    <div class="flex items-center gap-2.5 bg-indigo-50/80 border border-indigo-100 px-3.5 py-2.5 rounded-xl text-sm text-indigo-950 font-semibold">
+                        <span>👩‍🏫</span>
+                        <span>Címzett tanár: <strong>Antal Katalin-Erzsébet részére</strong></span>
+                    </div>
+
+                    <p id="name-error" class="text-rose-600 text-sm font-semibold hidden">
+                        ⚠️ Kérlek, add meg a nevedet a teszt indítása előtt!
+                    </p>
+                </div>
+
+                <!-- Indítás gomb -->
+                <button type="button" onclick="startQuiz()" 
+                        class="w-full sm:w-auto px-10 py-4 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold text-lg sm:text-xl rounded-2xl shadow-lg shadow-brand-600/30 transition cursor-pointer inline-flex items-center justify-center gap-3">
+                    <span>Teszt indítása</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. KVÍZ KÉPERNYŐ -->
+        <section id="quiz-screen" class="hidden animate-fade-in">
+            <!-- Állapotsor: Kérdésszámláló, Pontszám, Időzítő -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-4 sm:p-5 mb-6">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-3">
+                    <div class="flex items-center gap-3">
+                        <span id="question-counter" class="px-3.5 py-1.5 bg-brand-100 text-brand-900 font-bold rounded-xl text-sm sm:text-base">
+                            1. kérdés / 10
+                        </span>
+                        <span id="bloom-badge" class="hidden md:inline-block px-3 py-1 bg-slate-100 text-slate-600 font-semibold rounded-lg text-xs">
+                            Bloom: Alkalmazás
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-4">
+                        <!-- Aktuális pontszám -->
+                        <div class="bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-xl flex items-center gap-2">
+                            <span class="text-emerald-600 font-bold text-sm sm:text-base">Pontszám:</span>
+                            <span id="score-display" class="font-extrabold text-emerald-700 text-base sm:text-lg">0 / 10</span>
+                        </div>
+
+                        <!-- Visszaszámláló -->
+                        <div id="timer-box" class="bg-slate-900 text-white px-4 py-1.5 rounded-xl flex items-center gap-2 font-mono font-bold text-base sm:text-lg shadow">
+                            <span>⏱️</span>
+                            <span id="timer-text">30 mp</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Haladási sáv (teszt előrehaladása) -->
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden mb-2">
+                    <div id="quiz-progress-bar" class="bg-brand-600 h-full transition-all duration-300" style="width: 10%;"></div>
+                </div>
+
+                <!-- Időzítő vizuális sáv -->
+                <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                    <div id="timer-bar" class="bg-emerald-500 h-full transition-all duration-1000 linear" style="width: 100%;"></div>
+                </div>
+            </div>
+
+            <!-- Kérdés kártya -->
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-8">
+                <!-- Feladattípus címke -->
+                <div class="flex items-center justify-between mb-3">
+                    <span id="question-type-label" class="text-xs font-bold uppercase tracking-wider text-brand-600 bg-brand-50 px-3 py-1 rounded-lg">
+                        Feleletválasztós feladat
+                    </span>
+                    <span id="time-info-badge" class="text-xs font-semibold text-slate-500">
+                        Időkeret: 30 másodperc
+                    </span>
+                </div>
+
+                <!-- Kérdés szövege -->
+                <h3 id="question-text" class="text-lg sm:text-2xl font-bold text-slate-900 mb-4 leading-snug">
+                    Kérdés betöltése...
+                </h3>
+
+                <!-- Opcionális kódblokk (pszeudokód / Python) -->
+                <div id="code-container" class="hidden mb-6">
+                    <pre class="bg-slate-900 text-slate-100 font-mono text-sm sm:text-base p-4 sm:p-5 rounded-2xl overflow-x-auto border border-slate-700 leading-relaxed shadow-inner"><code id="question-code"></code></pre>
+                </div>
+
+                <!-- Dinamikus interaktív felület (4 feladattípus helye) -->
+                <div id="interaction-area" class="mb-6"></div>
+
+                <!-- Visszajelző panel -->
+                <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 mb-6 border-2 transition-all">
+                    <div class="flex items-start gap-3">
+                        <span id="feedback-icon" class="text-2xl">✅</span>
+                        <div>
+                            <h4 id="feedback-title" class="font-bold text-lg">Helyes! Nagyon ügyes!</h4>
+                            <p id="feedback-explanation" class="text-sm sm:text-base mt-1 opacity-90"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alsó műveleti gombok -->
+                <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-100">
+                    <div id="action-hint" class="text-sm text-slate-500 font-medium">
+                        Válaszd ki a helyes megoldást!
+                    </div>
+
+                    <div class="flex items-center gap-3 ml-auto">
+                        <button id="check-btn" type="button" onclick="checkCurrentAnswer()" 
+                                class="hidden px-7 py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold rounded-xl shadow-md transition cursor-pointer text-base">
+                            Válasz ellenőrzése
+                        </button>
+
+                        <button id="next-btn" type="button" onclick="nextQuestion()" 
+                                class="hidden px-8 py-3.5 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold rounded-xl shadow-lg shadow-brand-600/25 transition cursor-pointer text-base inline-flex items-center gap-2">
+                            <span id="next-btn-text">Következő kérdés</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. EREDMÉNYKÉPERNYŐ -->
+        <section id="result-screen" class="hidden bg-white rounded-3xl shadow-xl border border-slate-100 p-6 sm:p-10 animate-fade-in">
+            <div class="max-w-3xl mx-auto text-center">
+                <div id="result-emoji" class="text-6xl mb-4">🏆</div>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mb-2">Teszt befejezve!</h2>
+                <p id="result-student-display" class="text-lg font-bold text-brand-600 mb-4">Tanuló: ...</p>
+                <p id="result-message" class="text-slate-600 text-base sm:text-lg mb-8 max-w-2xl mx-auto">...</p>
+
+                <!-- Összesítő statisztika kártyák -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-8">
+                    <div class="bg-indigo-50 border border-indigo-100 p-4 rounded-2xl">
+                        <div class="text-xs font-bold uppercase text-indigo-600 mb-1">Pontszám</div>
+                        <div id="final-score" class="text-2xl sm:text-3xl font-extrabold text-indigo-900">0 / 10</div>
+                    </div>
+                    <div class="bg-emerald-50 border border-emerald-100 p-4 rounded-2xl">
+                        <div class="text-xs font-bold uppercase text-emerald-600 mb-1">Helyes válasz</div>
+                        <div id="final-correct" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0</div>
+                    </div>
+                    <div class="bg-rose-50 border border-rose-100 p-4 rounded-2xl">
+                        <div class="text-xs font-bold uppercase text-rose-600 mb-1">Hibás válasz</div>
+                        <div id="final-wrong" class="text-2xl sm:text-3xl font-extrabold text-rose-700">0</div>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-100 p-4 rounded-2xl">
+                        <div class="text-xs font-bold uppercase text-amber-600 mb-1">Százalék</div>
+                        <div id="final-percent" class="text-2xl sm:text-3xl font-extrabold text-amber-700">0%</div>
+                    </div>
+                </div>
+
+                <!-- 1. GOOGLE ŰRLAPOS AUTOMATIKUS BEKÜLDÉS (EGYETLEN KATTINTÁS) -->
+                <div class="bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-5 sm:p-6 mb-6 max-w-2xl mx-auto">
+                    <h4 class="font-bold text-emerald-950 text-lg mb-2 flex items-center justify-center gap-2">
+                        <span>🚀</span> Eredmény beküldése a tanárnak (1 kattintás)
+                    </h4>
+                    <p class="text-sm text-emerald-800 mb-4">
+                        Kattints az alábbi zöld gombra, és az eredményed azonnal megérkezik a tanárod táblázatába!
+                    </p>
+                    <button type="button" id="google-form-submit-btn" onclick="submitToGoogleForm()" 
+                            class="w-full sm:w-auto px-8 py-4 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold text-base sm:text-lg rounded-xl shadow-lg shadow-emerald-600/25 transition cursor-pointer inline-flex items-center justify-center gap-2">
+                        <span>Eredmény beküldése most</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </button>
+                    <p id="gform-status-msg" class="text-sm font-bold mt-3 hidden"></p>
+                </div>
+
+                <!-- 2. ALTERNATÍV BEKÜLDÉS: E-MAIL ÉS VÁGÓLAP -->
+                <details class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-8 max-w-2xl mx-auto text-left">
+                    <summary class="font-bold text-slate-700 text-sm sm:text-base cursor-pointer select-none flex items-center justify-between">
+                        <span>✉️ Alternatív beküldés (E-mail vagy másolás Google Classroomba)</span>
+                        <span class="text-xs text-brand-600 underline">Megnyitás</span>
+                    </summary>
+                    <div class="mt-4 pt-3 border-t border-slate-200">
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 mb-3 bg-white p-3.5 rounded-xl border border-slate-200">
+                            <div class="flex items-center gap-2 text-slate-800 font-bold text-sm sm:text-base">
+                                <span>👩‍🏫</span>
+                                <span>Címzett: Antal Katalin-Erzsébet részére</span>
+                            </div>
+                            <button type="button" onclick="sendEmailResult()" 
+                                    class="w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold rounded-xl shadow transition cursor-pointer inline-flex items-center justify-center gap-2 text-sm sm:text-base shrink-0">
+                                <span>Küldés e-mailben</span>
+                            </button>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                            <span>Google Classroom privát megjegyzésbe való beillesztéshez:</span>
+                            <button type="button" onclick="copyResultToClipboard()" id="copy-result-btn"
+                                    class="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-semibold rounded-lg transition cursor-pointer">
+                                📋 Eredmény másolása vágólapra
+                            </button>
+                        </div>
+                        <p id="email-status-msg" class="text-sm font-semibold mt-2 hidden"></p>
+                    </div>
+                </details>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10">
+                    <button type="button" onclick="downloadPDF()" 
+                            class="w-full sm:w-auto px-7 py-4 bg-slate-800 hover:bg-slate-900 active:scale-95 text-white font-bold rounded-2xl shadow-lg transition cursor-pointer inline-flex items-center justify-center gap-2 text-base">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <span>Eredmény letöltése PDF-ben</span>
+                    </button>
+
+                    <button type="button" onclick="restartQuiz()" 
+                            class="w-full sm:w-auto px-7 py-4 bg-brand-600 hover:bg-brand-700 active:scale-95 text-white font-bold rounded-2xl shadow-lg shadow-brand-600/25 transition cursor-pointer inline-flex items-center justify-center gap-2 text-base">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span>Teszt újrakezdése (új kérdésekkel)</span>
+                    </button>
+                </div>
+
+                <!-- Részletes áttekintés -->
+                <div class="text-left border-t border-slate-200 pt-8">
+                    <h3 class="text-xl font-bold text-slate-900 mb-4">Válaszaid részletes áttekintése:</h3>
+                    <div id="review-list" class="space-y-4"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Lábléc -->
+    <footer class="text-center py-4 text-xs sm:text-sm text-slate-500 border-t border-slate-200/70 bg-white/50">
+        Informatika és IKT · IX. osztály · Megoldott algoritmusok, elágazások és ciklusok
+    </footer>
+
+    <!-- JAVASCRIPT LOGIKA -->
+    <script>
+        /**
+         * 3. ALKALMAZÁS ÁLLAPOTVÁLTOZÓI ÉS GOOGLE ŰRLAP BEÁLLÍTÁSOK
+         * 
+         * TANÁRI BEÁLLÍTÁS (Google Forms összekötés):
+         * 1. Hozz létre egy Google Űrlapot 3 rövid/bekezdéses kérdéssel:
+         *    - Tanuló neve
+         *    - Elért pontszám
+         *    - Részletes válaszok
+         * 2. Kattints az űrlapon a jobb felső sarokban a 3 pontra -> "Előre kitöltött link lekérése" (Get pre-filled link).
+         * 3. Írj be mintaadatokat, kattints a "Link lekérése" gombra, és másold ki az URL-ből a formResponse címet és az entry.XXXX számokat!
+         */
+        const GOOGLE_FORM_CONFIG = {
+            // Cseréld le a saját Google Űrlapod formResponse linkjére:
+            formActionUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfznK2B9t3y_PPDU72LReuWBFMrbWtA59d2wCZbjK0U7DVogQ/viewform?usp=pp_url&entry.1504112163=Kati&entry.674479176=50&entry.523135484=proba',
+            // Cseréld le az egyes mezők entry.XXXXXXXXX azonosítójára:
+            entryStudentName: 'Tanuló neve:',
+            entryScore: 'Elért pontszám:',
+            entryDetails: 'Részletes válaszok'
+        };
+
+        let studentName = '';
+        const TEACHER_EMAIL = 'ikataline@gmail.com';
+        const TEACHER_DISPLAY_NAME = 'Antal Katalin-Erzsébet részére';
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let userHistory = []; // Eredmények tárolása a PDF-hez és az áttekintéshez
+        let timerInterval = null;
+        let timeLeft = 30;
+        let isAnswered = false;
+        let selectedOption = null; // MCQ vagy Cards kiválasztott értéke
+        let dragPlacements = {};   // Drag & Drop hozzárendelések
+        let isSubmittedToForm = false;
+
+        /**
+         * 1. HANGHATÁSOK (Web Audio API - külső hangfájl nélkül)
+         */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) {
+                    audioCtx = new AudioContext();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            if (soundEnabled) {
+                icon.textContent = '🔊';
+                label.textContent = 'Hang: Be';
+                initAudio();
+            } else {
+                icon.textContent = '🔇';
+                label.textContent = 'Hang: Ki';
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    // Vidám, emelkedő hármashangzat
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);       // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                } else if (type === 'wrong') {
+                    // Diszkrét, mélyebb kettős hang
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(310, now);
+                    osc.frequency.setValueAtTime(240, now + 0.15);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'timeout') {
+                    // Figyelmeztető sípszó
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.setValueAtTime(370, now + 0.18);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                    osc.start(now);
+                    osc.stop(now + 0.4);
+                } else if (type === 'flip') {
+                    // Finom kártyafordítás hang
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                }
+            } catch (e) {
+                console.warn('Hanglejátszás nem támogatott:', e);
+            }
+        }
+
+        /**
+         * 2. KÉRDÉSBANK (20 KÉRDÉS A FELTÖLTÖTT DOKUMENTUMOK ALAPJÁN, BLOOM-TAXONÓMIA SZERINT)
+         * Típusok:
+         * - 'mcq': Feleletválasztós (3-4 opció)
+         * - 'cards': Fordítókártyák (Flip cards) + helyes kártya kiválasztása
+         * - 'fill': Szövegkiegészítés (kis-/nagybetű érzéketlen)
+         * - 'drag': Trage și plasează / Párosítás (egér és érintőképernyő támogatással)
+         * Időkeret (timeLimit): 50 mp, ha pszeudokód/program/számolás van, egyébként 30 mp.
+         */
+        const QUESTION_BANK = [
+            // --- 1. Emlékezés / Megértés (30 mp) ---
+            {
+                id: 1,
+                type: 'mcq',
+                bloom: 'Megértés',
+                timeLimit: 30,
+                question: 'Mi a fő különbség az előltesztelő és a hátultesztelő ciklus működése között?',
+                options: [
+                    'A hátultesztelő ciklus magja legalább egyszer biztosan lefut, míg az előltesztelőé egyszer sem, ha a feltétel eleve hamis.',
+                    'Az előltesztelő ciklus csak számlálásra használható, a hátultesztelő pedig csak szövegek beolvasására.',
+                    'Az előltesztelő ciklus mindenképpen lefut legalább kétszer, a hátultesztelő pedig legfeljebb egyszer.',
+                    'A Python nyelvben van külön hátultesztelő kulcsszó (repeat), de előltesztelő nincs.'
+                ],
+                correctAnswer: 'A hátultesztelő ciklus magja legalább egyszer biztosan lefut, míg az előltesztelőé egyszer sem, ha a feltétel eleve hamis.',
+                explanation: 'Az előltesztelő ciklus (while) a kör előtt vizsgálja a feltételt, míg a hátultesztelő (while True ... break) a ciklusmag végén ellenőrzi a kilépési feltételt.'
+            },
+            // --- 2. Emlékezés / Megértés - Fordítókártyák (30 mp) ---
+            {
+                id: 2,
+                type: 'cards',
+                bloom: 'Emlékezés',
+                timeLimit: 30,
+                question: 'Fordítsd meg a kártyákat a súgó megtekintéséhez, majd válaszd ki azt a kártyát, amelyik a HÁTULTESZTELŐ ciklust írja le!',
+                cards: [
+                    {
+                        id: 'c1',
+                        frontIcon: '🔄',
+                        frontTitle: 'while feltétel:',
+                        backText: 'Előltesztelő ciklus: a kör előtt vizsgál, addig ismétel, amíg a feltétel igaz.',
+                        isCorrect: false
+                    },
+                    {
+                        id: 'c2',
+                        frontIcon: '🔁',
+                        frontTitle: 'while True: ... break',
+                        backText: 'Hátultesztelő szerkezet Pythonban: legalább egyszer lefut, a break lép ki belőle.',
+                        isCorrect: true
+                    },
+                    {
+                        id: 'c3',
+                        frontIcon: '🔢',
+                        frontTitle: 'for i in range(a, b + 1):',
+                        backText: 'Számlálós ciklus: akkor használjuk, ha előre tudjuk a körök számát.',
+                        isCorrect: false
+                    }
+                ],
+                correctAnswer: 'while True: ... break',
+                explanation: 'Mivel a Pythonban nincs külön hátultesztelő ciklusutasítás, végtelen while True ciklusból lépünk ki a feltétel teljesülésekor break utasítással.'
+            },
+            // --- 3. Alkalmazás - Számolás / Kifejezés kiértékelése (50 mp) ---
+            {
+                id: 3,
+                type: 'fill',
+                bloom: 'Alkalmazás',
+                timeLimit: 50,
+                question: 'Legyen n = 32735 egész változó. Milyen számértéket ad eredményül az alábbi kifejezés? (Csak a végeredményt írd be!)',
+                code: 'n % 10 + [n / 10] % 10 + [n / 100] % 10',
+                acceptedAnswers: ['15'],
+                correctAnswer: '15',
+                explanation: 'n % 10 = 5 (utolsó számjegy), [32735/10] % 10 = 3273 % 10 = 3, [32735/100] % 10 = 327 % 10 = 7. Összegük: 5 + 3 + 7 = 15.'
+            },
+            // --- 4. Elemzés - Logikai kifejezés kiértékelése (50 mp) ---
+            {
+                id: 4,
+                type: 'mcq',
+                bloom: 'Elemzés',
+                timeLimit: 50,
+                question: 'Legyen a = 5, b = 7 és c = 8. Mi lesz a következő logikai kifejezés értéke?',
+                code: 'a <= b and b < c or c % 2 == 1',
+                options: [
+                    'True (Igaz)',
+                    'False (Hamis)',
+                    '15',
+                    'Szintaktikai hibát jelez'
+                ],
+                correctAnswer: 'True (Igaz)',
+                explanation: 'a <= b (5 <= 7) igaz, b < c (7 < 8) igaz, így az "and" kapcsolat igaz. Mivel az "or" bal oldala igaz, a teljes kifejezés értéke True (Igaz).'
+            },
+            // --- 5. Megértés - Drag & Drop párosítás (30 mp) ---
+            {
+                id: 5,
+                type: 'drag',
+                bloom: 'Megértés',
+                timeLimit: 30,
+                question: 'Húzd a megfelelő Python kulcsszavakat a pszeudokód-szerkezetek mellé!',
+                pairs: [
+                    { item: 'if ... elif ... else', target: 'Többágú elágazás (egymásba ágyazott Ha)' },
+                    { item: 'for i in range(1, n + 1)', target: 'Számlálós ciklus (Minden i = 1, n)' },
+                    { item: 'while feltétel:', target: 'Előltesztelő ciklus (Amíg ... végezd el)' }
+                ],
+                correctAnswer: 'if ... elif ... else → Többágú elágazás | for i in range(1, n + 1) → Számlálós ciklus | while feltétel: → Előltesztelő ciklus',
+                explanation: 'A többágú elágazás az if-elif-else, a számlálós ciklus a for-range (felső határ + 1), az előltesztelő pedig a while.'
+            },
+            // --- 6. Alkalmazás - Kód nyomkövetése (50 mp) ---
+            {
+                id: 6,
+                type: 'fill',
+                bloom: 'Alkalmazás',
+                timeLimit: 50,
+                question: 'Mit fog kiírni a képernyőre a következő algoritmus, ha bemenetként a 7 és 23 értékeket olvassuk be? (Formátum: a= 23 b= 7)',
+                code: 'olvassa be a, b\na ← a + b\nb ← a - b\na ← a - b\nírja ki "a= ", a, " b= ", b',
+                acceptedAnswers: ['a= 23 b= 7', 'a=23 b=7', 'a = 23 b = 7', '23 7', '23, 7'],
+                correctAnswer: 'a= 23 b= 7',
+                explanation: 'Ez a segédváltozó nélküli csere algoritmusa: a = 7+23 = 30, majd b = 30-23 = 7, végül a = 30-7 = 23. A két szám felcserélődött!'
+            },
+            // --- 7. Alkalmazás - Kód nyomkövetése (50 mp) ---
+            {
+                id: 7,
+                type: 'mcq',
+                bloom: 'Alkalmazás',
+                timeLimit: 50,
+                question: 'Mit jelenít meg az alábbi pszeudokód algoritmus, ha az a változóba az 1234 értéket olvassuk be?',
+                code: 'olvassa be a\nb ← a % 100\na ← [a / 100]\nc ← b * 100 + a\nírja ki c',
+                options: [
+                    '3412',
+                    '4321',
+                    '1234',
+                    '1200'
+                ],
+                correctAnswer: '3412',
+                explanation: 'b = 1234 % 100 = 34 (az utolsó két számjegy), a = [1234 / 100] = 12 (az első két számjegy). Így c = 34 * 100 + 12 = 3412.'
+            },
+            // --- 8. Elemzés - Megoldott feladatok (Fagylalt) (50 mp) ---
+            {
+                id: 8,
+                type: 'mcq',
+                bloom: 'Elemzés',
+                timeLimit: 50,
+                question: 'A "Fagylalt" feladatban Ionel S lejért vesz P lejbe kerülő fagylaltokat (nrc ← [S/P]). Miért írja ki az algoritmus a meghívott osztálytársak számára az "nrc - 1" értéket?',
+                code: 'olvassa be S, P\nnrc ← [S / P]\nrest ← S % P\nírja ki "A meghívottak maximális száma: ", nrc - 1',
+                options: [
+                    'Mert az nrc darab fagylaltból egyet saját magának is meg kell vennie.',
+                    'Mert 1 lej borravalót mindig félre kell tennie.',
+                    'Mert az egész osztás [S/P] mindig 1-gyel nagyobb értéket ad.',
+                    'Mert az utolsó osztálytárs nem kér fagylaltot.'
+                ],
+                correctAnswer: 'Mert az nrc darab fagylaltból egyet saját magának is meg kell vennie.',
+                explanation: 'Az összes megvásárolható fagylalt száma [S/P], de mivel Ionel is eszik egyet, legfeljebb nrc - 1 osztálytársát hívhatja meg.'
+            },
+            // --- 9. Megértés - Csere algoritmus (30 mp) ---
+            {
+                id: 9,
+                type: 'drag',
+                bloom: 'Alkalmazás',
+                timeLimit: 30,
+                question: 'Állítsd helyes sorrendbe a "három pohár szabálya" (segédváltozós csere) lépéseit!',
+                pairs: [
+                    { item: 'aux ← a', target: '1. lépés (almalé a segédpohárba)' },
+                    { item: 'a ← b', target: '2. lépés (málnalé az első pohárba)' },
+                    { item: 'b ← aux', target: '3. lépés (almalé a második pohárba)' }
+                ],
+                correctAnswer: '1. aux ← a | 2. a ← b | 3. b ← aux',
+                explanation: 'Először elmentjük az "a" értékét az "aux" segédváltozóba, majd felülírjuk "a"-t "b" értékével, végül "b"-be tesszük "aux"-ot.'
+            },
+            // --- 10. Alkalmazás - Számtani átlag (50 mp) ---
+            {
+                id: 10,
+                type: 'mcq',
+                bloom: 'Alkalmazás',
+                timeLimit: 50,
+                question: 'Melyik értékadó utasítás rendeli hozzá helyesen a d változóhoz az a, b és c valós változók számtani átlagát?',
+                options: [
+                    'd ← a/3 + b/3 + c/3',
+                    'd ← a + b + c / 3',
+                    'd ← (a + b + c) / 2',
+                    'd ← (a + b + c) / 4 - 1'
+                ],
+                correctAnswer: 'd ← a/3 + b/3 + c/3',
+                explanation: 'A műveleti sorrend miatt a zárójel nélküli a + b + c / 3 csak a c-t osztaná 3-mal. A (a+b+c)/3 pedig megegyezik az a/3 + b/3 + c/3 kifejezéssel.'
+            },
+            // --- 11. Elemzés - Maximum 3 feladat (50 mp) ---
+            {
+                id: 11,
+                type: 'cards',
+                bloom: 'Elemzés',
+                timeLimit: 50,
+                question: 'Fordítsd meg a kártyákat! Három szám (x, y, z) maximumának keresésekor miért NEM szabad "különben" ágat írni a második összehasonlításnál? Kattints a helyes indoklásra!',
+                cards: [
+                    {
+                        id: 'm1',
+                        frontIcon: '⚠️',
+                        frontTitle: 'Felülírás veszélye',
+                        backText: 'Ha a "különben" ágban maxim ← z lenne, az felülírná az x és y közül kiválasztott nagyobbat akkor is, ha z kisebb náluk!',
+                        isCorrect: true
+                    },
+                    {
+                        id: 'm2',
+                        frontIcon: '🚫',
+                        frontTitle: 'Szintaktikai tiltás',
+                        backText: 'A pszeudokódban egy algoritmuson belül csak egyetlen kétágú "különben" ág szerepelhet.',
+                        isCorrect: false
+                    },
+                    {
+                        id: 'm3',
+                        frontIcon: '🔄',
+                        frontTitle: 'Végtelen ciklus',
+                        backText: 'A különben ág használata miatt az algoritmus végtelen ciklusba kerülne.',
+                        isCorrect: false
+                    }
+                ],
+                correctAnswer: 'Felülírás veszélye',
+                explanation: 'Mivel a maxim változóban már tároltuk az addigi legnagyobbat, csak akkor szabad frissíteni, ha az új szám (z) valóban nagyobb nála.'
+            },
+            // --- 12. Alkalmazás - Kód nyomkövetése (50 mp) ---
+            {
+                id: 12,
+                type: 'fill',
+                bloom: 'Alkalmazás',
+                timeLimit: 50,
+                question: 'Milyen értéke lesz az x változónak a következő utasítássorozat végén, ha a = 3, b = 5 és c = 7? (Csak egy számot írj be!)',
+                code: 'ha a - [b/2] < 0, akkor x ← 1\nkülönben ha a + b - [c/2] < b, akkor x ← 2\nkülönben ha a % b + c > b, akkor x ← 3\nkülönben x ← 4',
+                acceptedAnswers: ['3'],
+                correctAnswer: '3',
+                explanation: '1) 3 - [5/2] = 3 - 2 = 1 (nem < 0). 2) 3 + 5 - [7/2] = 8 - 3 = 5 (nem < 5). 3) 3 % 5 + 7 = 3 + 7 = 10 > 5 (IGAZ), tehát x ← 3.'
+            },
+            // --- 13. Elemzés - Ciklusok nyomkövetése (50 mp) ---
+            {
+                id: 13,
+                type: 'mcq',
+                bloom: 'Elemzés',
+                timeLimit: 50,
+                question: 'Mit jelenít meg a következő pszeudokód algoritmus, ha beolvassuk az n = 6, majd a 4, 8, 7, 21, 3, 6 értékeket?',
+                code: 'olvassa be n, a\ni ← 1; nr ← 0\namíg i < n végezd\n    olvassa be b\n    i ← i + 1\n    ha b % a = 0, akkor nr ← nr + 1\n    a ← b\nírja ki nr',
+                options: [
+                    '3',
+                    '2',
+                    '4',
+                    '6'
+                ],
+                correctAnswer: '3',
+                explanation: 'Az algoritmus megszámolja, hányszor osztható az aktuális szám (b) az előzővel (a): 8 % 4 = 0 (1), 7 % 8 != 0, 21 % 7 = 0 (2), 3 % 21 != 0, 6 % 3 = 0 (3). Eredmény: 3.'
+            },
+            // --- 14. Alkalmazás - Számítás algoritmus (50 mp) ---
+            {
+                id: 14,
+                type: 'fill',
+                bloom: 'Alkalmazás',
+                timeLimit: 50,
+                question: 'Mit ír ki az alábbi algoritmus, ha n = 3 és x = 2? (Csak a számot írd be!)',
+                code: 'olvassa be n, x\ni ← 1, n esetén végezd\n    x ← x * x\nírja ki x',
+                acceptedAnswers: ['256'],
+                correctAnswer: '256',
+                explanation: '1. kör (i=1): x = 2*2 = 4. 2. kör (i=2): x = 4*4 = 16. 3. kör (i=3): x = 16*16 = 256. (Az algoritmus x^(2^n)-t számol).'
+            },
+            // --- 15. Megértés - Python range() függvény (30 mp) ---
+            {
+                id: 15,
+                type: 'drag',
+                bloom: 'Megértés',
+                timeLimit: 30,
+                question: 'Párosítsd a Python range() hívásokat az általuk generált számsorozattal!',
+                pairs: [
+                    { item: 'range(5)', target: '0, 1, 2, 3, 4' },
+                    { item: 'range(2, 10, 3)', target: '2, 5, 8' },
+                    { item: 'range(5, 0, -1)', target: '5, 4, 3, 2, 1' }
+                ],
+                correctAnswer: 'range(5) → 0,1,2,3,4 | range(2,10,3) → 2,5,8 | range(5,0,-1) → 5,4,3,2,1',
+                explanation: 'A range felső határa mindig kizárt: a range(5) 0-tól 4-ig megy, a lépésköz pedig megadja az ugrást (pl. 3 vagy -1).'
+            },
+            // --- 16. Alkalmazás - Számjegyek feldolgozása (50 mp) ---
+            {
+                id: 16,
+                type: 'mcq',
+                bloom: 'Alkalmazás',
+                timeLimit: 50,
+                question: 'Mit ír ki a következő pszeudokód, ha n = 27961?',
+                code: 'citește n\ncât_timp n ≠ 0 execută\n    c ← n mod 10\n    dacă c mod 2 = 1 atunci scrie c\n    n ← n div 10',
+                options: [
+                    '1, 9, 7 (jobbról balra a páratlan számjegyek)',
+                    '7, 9, 1 (balról jobbra a páratlan számjegyek)',
+                    '2, 6 (a páros számjegyek)',
+                    '25 (a számjegyek összege)'
+                ],
+                correctAnswer: '1, 9, 7 (jobbról balra a páratlan számjegyek)',
+                explanation: 'A mod 10 hátulról lefele bontja a számjegyeket: 1 (páratlan -> kiír), 6 (páros), 9 (páratlan -> kiír), 7 (páratlan -> kiír), 2 (páros).'
+            },
+            // --- 17. Elemzés - Python kód nyomkövetése (50 mp) ---
+            {
+                id: 17,
+                type: 'fill',
+                bloom: 'Elemzés',
+                timeLimit: 50,
+                question: 'Mi lesz a "suma" változó végértéke a következő Python program lefutása után? (Csak a számot írd be!)',
+                code: 'x = 1\nsuma = 0\nwhile x <= 5:\n    suma = suma + x\n    if x % 2 == 0:\n        suma = suma + 2\n    x = x + 1',
+                acceptedAnswers: ['21'],
+                correctAnswer: '21',
+                explanation: 'Összeadja az 1..5 számokat (1+2+3+4+5 = 15), és minden páros x-nél (x=2 és x=4) hozzáad még 2-t (+4). Így 15 + 4 + 2 = 21.'
+            },
+            // --- 18. Értékelés - Gyakori hibák Pythonban (30 mp) ---
+            {
+                id: 18,
+                type: 'cards',
+                bloom: 'Értékelés',
+                timeLimit: 30,
+                question: 'Fordítsd meg a kártyákat, és válaszd ki azt a kódrészletet, amelyik VÉGTELEN CIKLUST eredményez Pythonban!',
+                cards: [
+                    {
+                        id: 'e1',
+                        frontIcon: '♾️',
+                        frontTitle: 'Hiányzó behúzás',
+                        backText: 'while i <= 5:\n    print(i)\ni += 1  # Nincs a ciklusmagban, i sosem nő!',
+                        isCorrect: true
+                    },
+                    {
+                        id: 'e2',
+                        frontIcon: '✅',
+                        frontTitle: 'Helyes növelés',
+                        backText: 'while i <= 5:\n    print(i)\n    i += 1  # Beljebb van húzva, rendben leáll.',
+                        isCorrect: false
+                    },
+                    {
+                        id: 'e3',
+                        frontIcon: '🔢',
+                        frontTitle: 'Számlálós ciklus',
+                        backText: 'for i in range(1, 6):\n    print(i)  # Automatikusan lépteti i-t.',
+                        isCorrect: false
+                    }
+                ],
+                correctAnswer: 'Hiányzó behúzás',
+                explanation: 'Pythonban a behúzás jelöli a ciklusmagot. Ha az i += 1 nincs behúzva, nem része a ciklusnak, így az i értéke örökre 1 marad.'
+            },
+            // --- 19. Alkotás / Alkalmazás - Logikai feltétel megfogalmazása (50 mp) ---
+            {
+                id: 19,
+                type: 'mcq',
+                bloom: 'Alkotás',
+                timeLimit: 50,
+                question: 'Melyik logikai kifejezés igaz akkor és csak akkor, ha az x természetes szám PÁROS és KÉT SZÁMJEGYBŐL áll?',
+                options: [
+                    'x % 2 == 0 and x >= 10 and x <= 99',
+                    'x % 2 == 1 and x >= 10 and x <= 99',
+                    'x % 2 == 0 or (x >= 10 and x <= 99)',
+                    'x % 10 == 2 and x < 100'
+                ],
+                correctAnswer: 'x % 2 == 0 and x >= 10 and x <= 99',
+                explanation: 'A párosságot az x % 2 == 0, a kétjegyűséget pedig a 10 és 99 közötti intervallum (x >= 10 and x <= 99) biztosítja.'
+            },
+            // --- 20. Elemzés - Meteorológiai állomás feladat (50 mp) ---
+            {
+                id: 20,
+                type: 'mcq',
+                bloom: 'Elemzés',
+                timeLimit: 50,
+                question: 'A "Meteorológiai állomás" feladatban (amely az egymást követő fagyos napok legnagyobb számát keresi) miért szükséges a ciklus UTÁN is egy "ha lg > lgmax, akkor lgmax ← lg" ellenőrzés?',
+                code: 'ha t < 0, akkor\n    lg ← lg + 1\nkülönben\n    ha lg > lgmax, akkor lgmax ← lg\n    lg ← 0',
+                options: [
+                    'Mert ha az utolsó napokon is negatív volt a hőmérséklet, a "különben" ág nem fut le a végén.',
+                    'Mert a ciklus az utolsó elemet mindig kihagyja.',
+                    'Mert a lgmax változó értéke a ciklus végén automatikusan nullázódik.',
+                    'Mert így számolja ki a pozitív napok számát is.'
+                ],
+                correctAnswer: 'Mert ha az utolsó napokon is negatív volt a hőmérséklet, a "különben" ág nem fut le a végén.',
+                explanation: 'A maximum-frissítés a cikluson belül csak akkor történik meg, ha egy nem negatív (t >= 0) nap megszakítja a sorozatot. Ha a sorozat a legvégéig tart, a ciklus után kell frissíteni a lgmax-ot.'
+            }
+        ];
+
+        /**
+         * Segédfüggvény tömbök véletlenszerű megkeveréséhez (Fisher-Yates algoritmus)
+         */
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        /**
+         * 4. TESZT INDÍTÁSA
+         */
+        function startQuiz() {
+            const nameInput = document.getElementById('student-name');
+            const nameError = document.getElementById('name-error');
+            const trimmedName = nameInput.value.trim();
+
+            if (!trimmedName) {
+                nameError.classList.remove('hidden');
+                nameInput.focus();
+                playSound('wrong');
+                return;
+            }
+
+            nameError.classList.add('hidden');
+            studentName = trimmedName;
+            initAudio();
+
+            // 20 kérdés megkeverése, majd az első 10 kiválasztása
+            const shuffledBank = shuffleArray(QUESTION_BANK);
+            activeQuestions = shuffledBank.slice(0, 10).map(q => {
+                // Válaszlehetőségek / kártyák / drag elemek megkeverése minden kérdésen belül is
+                const cloned = JSON.parse(JSON.stringify(q));
+                if (cloned.type === 'mcq') {
+                    cloned.options = shuffleArray(cloned.options);
+                } else if (cloned.type === 'cards') {
+                    cloned.cards = shuffleArray(cloned.cards);
+                } else if (cloned.type === 'drag') {
+                    cloned.shuffledItems = shuffleArray(cloned.pairs.map(p => p.item));
+                    cloned.shuffledTargets = shuffleArray(cloned.pairs.map(p => p.target));
+                }
+                return cloned;
+            });
+
+            // Állapot alaphelyzetbe állítása
+            currentIndex = 0;
+            score = 0;
+            userHistory = [];
+            isSubmittedToForm = false;
+
+            // Képernyők váltása
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+
+            updateScoreUI();
+            renderQuestion();
+        }
+
+        function restartQuiz() {
+            clearInterval(timerInterval);
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        /**
+         * 5. AKTUÁLIS KÉRDÉS MEGJELENÍTÉSE
+         */
+        function renderQuestion() {
+            clearInterval(timerInterval);
+            isAnswered = false;
+            selectedOption = null;
+            dragPlacements = {};
+
+            const q = activeQuestions[currentIndex];
+
+            // Fejléc adatok frissítése
+            document.getElementById('question-counter').textContent = `${currentIndex + 1}. kérdés / 10`;
+            document.getElementById('bloom-badge').textContent = `Bloom-szint: ${q.bloom}`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentIndex + 1) / 10) * 100}%`;
+            document.getElementById('time-info-badge').textContent = `Időkeret: ${q.timeLimit} másodperc`;
+
+            // Feladattípus címke
+            const typeNames = {
+                'mcq': 'Feleletválasztós feladat',
+                'cards': 'Interaktív fordítókártyák',
+                'fill': 'Szövegkiegészítés / Számítás',
+                'drag': 'Párosítás (Húzd és ejtsd)'
+            };
+            document.getElementById('question-type-label').textContent = typeNames[q.type];
+
+            // Kérdés szövege
+            document.getElementById('question-text').textContent = q.question;
+
+            // Kódblokk kezelése
+            const codeContainer = document.getElementById('code-container');
+            if (q.code) {
+                document.getElementById('question-code').textContent = q.code;
+                codeContainer.classList.remove('hidden');
+            } else {
+                codeContainer.classList.add('hidden');
+            }
+
+            // Visszajelzés és gombok alaphelyzetbe állítása
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            
+            const checkBtn = document.getElementById('check-btn');
+            const actionHint = document.getElementById('action-hint');
+
+            // Feladattípus szerinti tartalom kirajzolása
+            const area = document.getElementById('interaction-area');
+            area.innerHTML = '';
+
+            if (q.type === 'mcq') {
+                checkBtn.classList.add('hidden');
+                actionHint.textContent = 'Kattints a helyes válaszra!';
+                renderMCQ(q, area);
+            } else if (q.type === 'cards') {
+                checkBtn.classList.remove('hidden');
+                actionHint.textContent = 'Kattints a kártyákra a megfordításhoz, jelöld ki a helyeset, majd ellenőrizd!';
+                renderCards(q, area);
+            } else if (q.type === 'fill') {
+                checkBtn.classList.remove('hidden');
+                actionHint.textContent = 'Írd be a megoldást a mezőbe, majd kattints az ellenőrzésre!';
+                renderFill(q, area);
+            } else if (q.type === 'drag') {
+                checkBtn.classList.remove('hidden');
+                actionHint.textContent = 'Húzd (vagy érintsd meg és válaszd ki) az elemeket a megfelelő helyre!';
+                renderDragDrop(q, area);
+            }
+
+            // Időzítő indítása (30 mp vagy 50 mp)
+            startTimer(q.timeLimit);
+        }
+
+        /**
+         * A. FELELETVÁLASZTÓS FELADAT (MCQ)
+         */
+        function renderMCQ(q, container) {
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-1 gap-3.5';
+
+            const letters = ['A', 'B', 'C', 'D'];
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'mcq-option w-full text-left p-4 sm:p-5 rounded-2xl border-2 border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 transition flex items-center gap-4 cursor-pointer group';
+                btn.dataset.value = opt;
+                btn.innerHTML = `
+                    <span class="w-9 h-9 rounded-xl bg-slate-100 group-hover:bg-brand-600 group-hover:text-white font-bold flex items-center justify-center shrink-0 transition text-slate-700">
+                        ${letters[idx]}
+                    </span>
+                    <span class="font-medium text-base sm:text-lg text-slate-800">${escapeHTML(opt)}</span>
+                `;
+                btn.onclick = () => {
+                    if (isAnswered) return;
+                    selectedOption = opt;
+                    checkCurrentAnswer();
+                };
+                grid.appendChild(btn);
+            });
+
+            container.appendChild(grid);
+        }
+
+        /**
+         * B. FORDÍTÓKÁRTYÁK (FLIP CARDS)
+         */
+        function renderCards(q, container) {
+            const grid = document.createElement('div');
+            grid.className = 'grid grid-cols-1 md:grid-cols-3 gap-4';
+
+            q.cards.forEach((card) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex flex-col gap-2.5';
+
+                // Flip kártya
+                const cardEl = document.createElement('div');
+                cardEl.className = 'flip-card perspective-1000 h-52 cursor-pointer';
+                cardEl.innerHTML = `
+                    <div class="flip-card-inner shadow-md rounded-2xl">
+                        <div class="flip-card-front bg-gradient-to-br from-brand-600 to-indigo-800 text-white p-5 flex flex-col items-center justify-center text-center border-2 border-brand-500">
+                            <div class="text-4xl mb-2">${card.frontIcon}</div>
+                            <div class="font-mono font-bold text-base sm:text-lg">${escapeHTML(card.frontTitle)}</div>
+                            <div class="text-xs text-indigo-200 mt-3 bg-white/10 px-3 py-1 rounded-full">Kattints a megfordításhoz ↻</div>
+                        </div>
+                        <div class="flip-card-back bg-slate-50 text-slate-800 p-5 flex flex-col items-center justify-center text-center border-2 border-brand-400">
+                            <div class="text-xs font-bold uppercase text-brand-600 mb-1">${escapeHTML(card.frontTitle)}</div>
+                            <p class="text-sm sm:text-base font-medium leading-snug">${escapeHTML(card.backText)}</p>
+                        </div>
+                    </div>
+                `;
+                cardEl.onclick = () => {
+                    cardEl.classList.toggle('flipped');
+                    playSound('flip');
+                };
+
+                // Kiválasztó gomb a kártya alatt
+                const selectBtn = document.createElement('button');
+                selectBtn.type = 'button';
+                selectBtn.className = 'card-select-btn w-full py-3 px-4 rounded-xl border-2 border-slate-300 font-bold text-sm text-slate-700 hover:border-brand-600 hover:bg-brand-50 transition cursor-pointer';
+                selectBtn.dataset.title = card.frontTitle;
+                selectBtn.textContent = `Kiválasztás: ${card.frontTitle}`;
+                selectBtn.onclick = () => {
+                    if (isAnswered) return;
+                    selectedOption = card.frontTitle;
+                    document.querySelectorAll('.card-select-btn').forEach(b => {
+                        b.classList.remove('bg-brand-600', 'text-white', 'border-brand-600');
+                        b.classList.add('border-slate-300', 'text-slate-700');
+                    });
+                    selectBtn.classList.remove('border-slate-300', 'text-slate-700');
+                    selectBtn.classList.add('bg-brand-600', 'text-white', 'border-brand-600');
+                };
+
+                wrapper.appendChild(cardEl);
+                wrapper.appendChild(selectBtn);
+                grid.appendChild(wrapper);
+            });
+
+            container.appendChild(grid);
+        }
+
+        /**
+         * C. SZÖVEGKIEGÉSZÍTÉS (FILL IN THE BLANK)
+         */
+        function renderFill(q, container) {
+            const box = document.createElement('div');
+            box.className = 'bg-slate-50 p-5 rounded-2xl border border-slate-200';
+            box.innerHTML = `
+                <label for="fill-input" class="block text-sm font-bold text-slate-700 mb-2">Írd be a választ:</label>
+                <input type="text" id="fill-input" autocomplete="off" placeholder="Ide írd a megoldást..." 
+                       class="w-full px-4 py-3.5 rounded-xl border-2 border-slate-300 focus:border-brand-600 focus:ring-4 focus:ring-brand-500/20 outline-none font-mono text-lg font-bold bg-white transition">
+            `;
+            container.appendChild(box);
+
+            const inputEl = document.getElementById('fill-input');
+            setTimeout(() => inputEl.focus(), 100);
+            inputEl.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !isAnswered) {
+                    checkCurrentAnswer();
+                }
+            });
+        }
+
+        /**
+         * D. DRAG & DROP (EGÉR + ÉRINTŐKÉPERNYŐ + KATTINTÁSOS ALTERNATÍVA)
+         */
+        let activeTouchItem = null;
+
+        function renderDragDrop(q, container) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'space-y-6';
+
+            // Húzható elemek tárolója
+            const sourceBox = document.createElement('div');
+            sourceBox.id = 'drag-source-pool';
+            sourceBox.className = 'flex flex-wrap gap-3 p-4 bg-slate-100 rounded-2xl border-2 border-dashed border-slate-300 min-h-[68px]';
+
+            q.shuffledItems.forEach((itemText, idx) => {
+                const chip = createDraggableChip(itemText, `chip-${idx}`);
+                sourceBox.appendChild(chip);
+            });
+
+            // Célzónák tárolója
+            const targetsGrid = document.createElement('div');
+            targetsGrid.className = 'grid grid-cols-1 gap-3.5';
+
+            q.shuffledTargets.forEach((targetText, idx) => {
+                const row = document.createElement('div');
+                row.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-white rounded-2xl border-2 border-slate-200 shadow-sm';
+
+                const label = document.createElement('div');
+                label.className = 'font-semibold text-slate-800 text-base sm:w-1/2';
+                label.textContent = targetText;
+
+                const dropZone = document.createElement('div');
+                dropZone.className = 'drop-zone sm:w-1/2 min-h-[52px] p-2 rounded-xl border-2 border-dashed border-brand-300 bg-brand-50/40 flex items-center justify-center text-sm text-slate-400 font-medium';
+                dropZone.dataset.target = targetText;
+                dropZone.textContent = 'Húzd ide a megfelelő elemet';
+
+                // HTML5 Drag események
+                dropZone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    if (!isAnswered) dropZone.classList.add('drag-over');
+                });
+                dropZone.addEventListener('dragleave', () => {
+                    dropZone.classList.remove('drag-over');
+                });
+                dropZone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('drag-over');
+                    if (isAnswered) return;
+                    const chipId = e.dataTransfer.getData('text/plain');
+                    const chipEl = document.getElementById(chipId);
+                    if (chipEl) placeChipInZone(chipEl, dropZone);
+                });
+
+                // Érintés / Kattintás alapú elhelyezés (ha kijelölt egy elemet)
+                dropZone.addEventListener('click', () => {
+                    if (isAnswered) return;
+                    if (activeTouchItem) {
+                        placeChipInZone(activeTouchItem, dropZone);
+                        activeTouchItem.classList.remove('ring-4', 'ring-amber-400');
+                        activeTouchItem = null;
+                    }
+                });
+
+                row.appendChild(label);
+                row.appendChild(dropZone);
+                targetsGrid.appendChild(row);
+            });
+
+            wrapper.appendChild(sourceBox);
+            wrapper.appendChild(targetsGrid);
+            container.appendChild(wrapper);
+        }
+
+        function createDraggableChip(text, id) {
+            const chip = document.createElement('div');
+            chip.id = id;
+            chip.draggable = true;
+            chip.dataset.value = text;
+            chip.className = 'draggable-item px-4 py-2.5 bg-brand-600 text-white font-mono font-bold text-sm sm:text-base rounded-xl shadow cursor-grab';
+            chip.textContent = text;
+
+            chip.addEventListener('dragstart', (e) => {
+                if (isAnswered) { e.preventDefault(); return; }
+                e.dataTransfer.setData('text/plain', id);
+            });
+
+            // Kattintás/érintés kijelölés interaktív táblához és mobilhoz
+            chip.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (isAnswered) return;
+                if (activeTouchItem === chip) {
+                    chip.classList.remove('ring-4', 'ring-amber-400');
+                    activeTouchItem = null;
+                } else {
+                    document.querySelectorAll('.draggable-item').forEach(c => c.classList.remove('ring-4', 'ring-amber-400'));
+                    activeTouchItem = chip;
+                    chip.classList.add('ring-4', 'ring-amber-400');
+                }
+            });
+
+            // Érintőképernyős húzás (Touch events)
+            chip.addEventListener('touchstart', (e) => {
+                if (isAnswered) return;
+                document.querySelectorAll('.draggable-item').forEach(c => c.classList.remove('ring-4', 'ring-amber-400'));
+                activeTouchItem = chip;
+                chip.classList.add('ring-4', 'ring-amber-400');
+            }, { passive: true });
+
+            chip.addEventListener('touchend', (e) => {
+                if (isAnswered) return;
+                const touch = e.changedTouches[0];
+                const elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+                const dropZone = elemBelow ? elemBelow.closest('.drop-zone') : null;
+                if (dropZone) {
+                    placeChipInZone(chip, dropZone);
+                    chip.classList.remove('ring-4', 'ring-amber-400');
+                    activeTouchItem = null;
+                }
+            });
+
+            return chip;
+        }
+
+        function placeChipInZone(chipEl, dropZone) {
+            const sourcePool = document.getElementById('drag-source-pool');
+            // Ha már van elem a zónában, visszaküldjük a forrásba
+            const existingChip = dropZone.querySelector('.draggable-item');
+            if (existingChip) {
+                sourcePool.appendChild(existingChip);
+            }
+
+            // Korábbi zóna szövegének visszaállítása, ha onnan jött a chip
+            const oldParent = chipEl.parentElement;
+            dropZone.textContent = '';
+            dropZone.appendChild(chipEl);
+
+            if (oldParent && oldParent.classList.contains('drop-zone') && oldParent.children.length === 0) {
+                oldParent.textContent = 'Húzd ide a megfelelő elemet';
+                delete dragPlacements[oldParent.dataset.target];
+            }
+
+            dragPlacements[dropZone.dataset.target] = chipEl.dataset.value;
+        }
+
+        /**
+         * 6. IDŐZÍTŐ (30 MP VAGY 50 MP)
+         */
+        function startTimer(duration) {
+            timeLeft = duration;
+            const timerText = document.getElementById('timer-text');
+            const timerBar = document.getElementById('timer-bar');
+            const timerBox = document.getElementById('timer-box');
+
+            timerText.textContent = `${timeLeft} mp`;
+            timerBar.style.width = '100%';
+            timerBar.className = 'bg-emerald-500 h-full transition-all duration-1000 linear';
+            timerBox.classList.remove('bg-rose-600', 'timer-warning');
+            timerBox.classList.add('bg-slate-900');
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerText.textContent = `${timeLeft} mp`;
+                const percentage = (timeLeft / duration) * 100;
+                timerBar.style.width = `${percentage}%`;
+
+                // Figyelmeztetés, ha kevés az idő (<= 8 mp)
+                if (timeLeft <= 8 && timeLeft > 0) {
+                    timerBar.className = 'bg-rose-500 h-full transition-all duration-1000 linear';
+                    timerBox.classList.remove('bg-slate-900');
+                    timerBox.classList.add('bg-rose-600', 'timer-warning');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function handleTimeout() {
+            if (isAnswered) return;
+            isAnswered = true;
+            playSound('timeout');
+
+            const q = activeQuestions[currentIndex];
+            lockInteractions(q, false);
+
+            // Naplózás
+            userHistory.push({
+                question: q.question,
+                userAnswer: 'Lejárt az idő (nem válaszolt)',
+                correctAnswer: q.correctAnswer,
+                isCorrect: false
+            });
+
+            showFeedback('timeout', 'Lejárt az idő!', `Sajnos elfogyott a rendelkezésre álló idő. Helyes válasz: ${q.correctAnswer}. ${q.explanation}`);
+            
+            // Automatikus továbblépés 2.5 másodperc múlva a követelmény szerint
+            setTimeout(() => {
+                if (isAnswered && document.getElementById('quiz-screen').classList.contains('hidden') === false) {
+                    nextQuestion();
+                }
+            }, 2800);
+        }
+
+        /**
+         * 7. VÁLASZ ELLENŐRZÉSE
+         */
+        function checkCurrentAnswer() {
+            if (isAnswered) return;
+            const q = activeQuestions[currentIndex];
+            let isCorrect = false;
+            let userAnswerText = '';
+
+            if (q.type === 'mcq') {
+                if (!selectedOption) return;
+                userAnswerText = selectedOption;
+                isCorrect = (selectedOption === q.correctAnswer);
+            } else if (q.type === 'cards') {
+                if (!selectedOption) {
+                    showTempWarning('Kérlek, válassz ki egy kártyát az ellenőrzés előtt!');
+                    return;
+                }
+                userAnswerText = selectedOption;
+                isCorrect = (selectedOption === q.correctAnswer);
+            } else if (q.type === 'fill') {
+                const val = document.getElementById('fill-input').value.trim();
+                if (!val) {
+                    showTempWarning('Kérlek, írd be a válaszodat a mezőbe!');
+                    return;
+                }
+                userAnswerText = val;
+                const normalizedUser = val.toLowerCase().replace(/\s+/g, '');
+                isCorrect = q.acceptedAnswers.some(ans => ans.toLowerCase().replace(/\s+/g, '') === normalizedUser);
+            } else if (q.type === 'drag') {
+                const placedCount = Object.keys(dragPlacements).length;
+                if (placedCount < q.pairs.length) {
+                    showTempWarning('Kérlek, helyezd el az összes elemet a megfelelő helyre!');
+                    return;
+                }
+                let allMatch = true;
+                const summaryParts = [];
+                q.pairs.forEach(pair => {
+                    const placedVal = dragPlacements[pair.target];
+                    summaryParts.push(`${placedVal} → ${pair.target}`);
+                    if (placedVal !== pair.item) {
+                        allMatch = false;
+                    }
+                });
+                userAnswerText = summaryParts.join(' | ');
+                isCorrect = allMatch;
+            }
+
+            // Időzítő megállítása
+            clearInterval(timerInterval);
+            isAnswered = true;
+
+            if (isCorrect) {
+                score++;
+                updateScoreUI();
+                playSound('correct');
+                showFeedback('correct', 'Helyes! Nagyon ügyes!', q.explanation);
+            } else {
+                playSound('wrong');
+                showFeedback('wrong', 'Nem egészen! Próbáld megjegyezni a megoldást:', `Helyes válasz: ${q.correctAnswer}. ${q.explanation}`);
+            }
+
+            lockInteractions(q, isCorrect);
+
+            // Eredmény mentése
+            userHistory.push({
+                question: q.question,
+                userAnswer: userAnswerText,
+                correctAnswer: q.correctAnswer,
+                isCorrect: isCorrect
+            });
+
+            // Gombok frissítése
+            document.getElementById('check-btn').classList.add('hidden');
+            const nextBtn = document.getElementById('next-btn');
+            document.getElementById('next-btn-text').textContent = (currentIndex === 9) ? 'Eredmények megtekintése' : 'Következő kérdés';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function showTempWarning(msg) {
+            const hint = document.getElementById('action-hint');
+            hint.textContent = `⚠️ ${msg}`;
+            hint.classList.add('text-rose-600', 'font-bold');
+            playSound('wrong');
+        }
+
+        /**
+         * Felület zárolása és vizuális kiemelés válaszadás után
+         */
+        function lockInteractions(q, isCorrect) {
+            document.getElementById('check-btn').classList.add('hidden');
+
+            if (q.type === 'mcq') {
+                document.querySelectorAll('.mcq-option').forEach(btn => {
+                    btn.disabled = true;
+                    btn.classList.remove('hover:border-brand-500', 'hover:bg-brand-50/50', 'cursor-pointer');
+                    const val = btn.dataset.value;
+                    if (val === q.correctAnswer) {
+                        btn.classList.remove('border-slate-200');
+                        btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+                    } else if (val === selectedOption && !isCorrect) {
+                        btn.classList.remove('border-slate-200');
+                        btn.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+                    }
+                });
+            } else if (q.type === 'cards') {
+                document.querySelectorAll('.card-select-btn').forEach(btn => {
+                    btn.disabled = true;
+                    const title = btn.dataset.title;
+                    if (title === q.correctAnswer) {
+                        btn.className = 'card-select-btn w-full py-3 px-4 rounded-xl border-2 border-emerald-600 bg-emerald-600 text-white font-bold text-sm';
+                    } else if (title === selectedOption && !isCorrect) {
+                        btn.className = 'card-select-btn w-full py-3 px-4 rounded-xl border-2 border-rose-600 bg-rose-600 text-white font-bold text-sm';
+                    }
+                });
+            } else if (q.type === 'fill') {
+                const input = document.getElementById('fill-input');
+                input.disabled = true;
+                input.classList.add(isCorrect ? 'border-emerald-500' : 'border-rose-500', isCorrect ? 'bg-emerald-50' : 'bg-rose-50');
+            } else if (q.type === 'drag') {
+                document.querySelectorAll('.drop-zone').forEach(zone => {
+                    const target = zone.dataset.target;
+                    const expected = q.pairs.find(p => p.target === target).item;
+                    const actual = dragPlacements[target];
+                    if (actual === expected) {
+                        zone.classList.add('border-emerald-500', 'bg-emerald-50');
+                    } else {
+                        zone.classList.add('border-rose-500', 'bg-rose-50');
+                    }
+                });
+            }
+        }
+
+        function showFeedback(status, title, explanation) {
+            const box = document.getElementById('feedback-box');
+            const icon = document.getElementById('feedback-icon');
+            const titleEl = document.getElementById('feedback-title');
+            const expEl = document.getElementById('feedback-explanation');
+
+            box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900', 'bg-amber-50', 'border-amber-300', 'text-amber-900');
+
+            if (status === 'correct') {
+                box.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                icon.textContent = '🎉';
+            } else if (status === 'wrong') {
+                box.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+                icon.textContent = '❌';
+            } else {
+                box.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+                icon.textContent = '⏰';
+            }
+
+            titleEl.textContent = title;
+            expEl.textContent = explanation;
+        }
+
+        function updateScoreUI() {
+            document.getElementById('score-display').textContent = `${score} / 10`;
+        }
+
+        /**
+         * 8. KÖVETKEZŐ KÉRDÉS VAGY EREDMÉNYEK
+         */
+        function nextQuestion() {
+            clearInterval(timerInterval);
+            if (currentIndex < 9) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            clearInterval(timerInterval);
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const percent = Math.round((score / 10) * 100);
+            const wrong = 10 - score;
+
+            document.getElementById('result-student-display').textContent = `Tanuló: ${studentName}`;
+            document.getElementById('email-status-msg').classList.add('hidden');
+            document.getElementById('gform-status-msg').classList.add('hidden');
+            
+            const gformBtn = document.getElementById('google-form-submit-btn');
+            gformBtn.disabled = false;
+            gformBtn.classList.remove('opacity-60', 'cursor-not-allowed');
+            gformBtn.innerHTML = `<span>Eredmény beküldése most</span><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`;
+
+            document.getElementById('final-score').textContent = `${score} / 10`;
+            document.getElementById('final-correct').textContent = score;
+            document.getElementById('final-wrong').textContent = wrong;
+            document.getElementById('final-percent').textContent = `${percent}%`;
+
+            // Személyre szabott értékelő üzenet
+            const emojiEl = document.getElementById('result-emoji');
+            const msgEl = document.getElementById('result-message');
+
+            if (percent >= 90) {
+                emojiEl.textContent = '🏆';
+                msgEl.textContent = 'Kiváló teljesítmény! Magabiztosan kezeled az elágazásokat, a ciklusokat és az algoritmusok nyomkövetését.';
+            } else if (percent >= 70) {
+                emojiEl.textContent = '🌟';
+                msgEl.textContent = 'Szép munka! Jól érted a programozási szerkezeteket, néhány apró részlet átismétlésével tökéletes lesz.';
+            } else if (percent >= 50) {
+                emojiEl.textContent = '👍';
+                msgEl.textContent = 'Megfelelő eredmény! Érdemes még gyakorolnod a pszeudokódok lépésről lépésre történő követését.';
+            } else {
+                emojiEl.textContent = '📚';
+                msgEl.textContent = 'Ne csüggedj! Nézd át újra az összefoglaló diákat és a megoldott feladatokat, majd próbáld meg újra!';
+            }
+
+            // Részletes lista kirajzolása
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            userHistory.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-2xl border-2 ${item.isCorrect ? 'border-emerald-200 bg-emerald-50/40' : 'border-rose-200 bg-rose-50/40'}`;
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-1">
+                        <span class="font-bold text-slate-900">${idx + 1}. ${escapeHTML(item.question)}</span>
+                        <span class="shrink-0 font-bold text-sm px-2.5 py-0.5 rounded-lg ${item.isCorrect ? 'bg-emerald-200 text-emerald-900' : 'bg-rose-200 text-rose-900'}">
+                            ${item.isCorrect ? 'Helyes' : 'Hibás'}
+                        </span>
+                    </div>
+                    <div class="text-sm text-slate-700 mt-1">
+                        <span class="font-semibold">A te válaszod:</span> ${escapeHTML(item.userAnswer)}
+                    </div>
+                    ${!item.isCorrect ? `<div class="text-sm text-emerald-800 mt-1"><span class="font-semibold">Helyes válasz:</span> ${escapeHTML(item.correctAnswer)}</div>` : ''}
+                `;
+                reviewList.appendChild(card);
+            });
+        }
+
+        /**
+         * 8/B. EREDMÉNY AUTOMATIKUS BEKÜLDÉSE GOOGLE ŰRLAPRA
+         */
+        async function submitToGoogleForm() {
+            if (isSubmittedToForm) return;
+            const statusMsg = document.getElementById('gform-status-msg');
+            const btn = document.getElementById('google-form-submit-btn');
+
+            // Ellenőrizzük, hogy a tanár beállította-e már a saját Google Űrlap linkjét
+            if (GOOGLE_FORM_CONFIG.formActionUrl.includes('IDE_ILLESZD_BE')) {
+                statusMsg.textContent = '⚠️ A tanári Google Űrlap linkje még nincs beállítva a fájlban! Használd az alábbi másolás vagy PDF letöltés gombot.';
+                statusMsg.className = 'text-sm font-bold mt-3 text-amber-800 bg-amber-100 p-3 rounded-xl';
+                statusMsg.classList.remove('hidden');
+                playSound('wrong');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.classList.add('opacity-60', 'cursor-not-allowed');
+            btn.textContent = 'Küldés folyamatban...';
+
+            const percent = Math.round((score / 10) * 100);
+            const scoreSummary = `${score} / 10 pont (${percent}%)`;
+            const detailsText = buildPlainTextReport();
+
+            const formData = new FormData();
+            formData.append(GOOGLE_FORM_CONFIG.entryStudentName, studentName);
+            formData.append(GOOGLE_FORM_CONFIG.entryScore, scoreSummary);
+            formData.append(GOOGLE_FORM_CONFIG.entryDetails, detailsText);
+
+            try {
+                // A mode: 'no-cors' lehetővé teszi, hogy a böngésző hiba nélkül elküldje az adatokat a Google Űrlapnak
+                await fetch(GOOGLE_FORM_CONFIG.formActionUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: formData
+                });
+
+                isSubmittedToForm = true;
+                btn.innerHTML = '<span>✅ Sikeresen elküldve!</span>';
+                statusMsg.textContent = '🎉 Gratulálunk! Az eredményed sikeresen megérkezett a tanárodhoz. Most már a Google Classroomban is rákattinthatsz a "Leadás" gombra!';
+                statusMsg.className = 'text-sm font-bold mt-3 text-emerald-800 bg-emerald-100 p-3 rounded-xl';
+                statusMsg.classList.remove('hidden');
+                playSound('correct');
+            } catch (error) {
+                console.error('Google Form beküldési hiba:', error);
+                btn.disabled = false;
+                btn.classList.remove('opacity-60', 'cursor-not-allowed');
+                btn.textContent = 'Újrapróbálás';
+                statusMsg.textContent = '❌ Hálózati hiba történt a küldéskor. Kérlek, ellenőrizd az internetkapcsolatot, vagy töltsd le a PDF-et!';
+                statusMsg.className = 'text-sm font-bold mt-3 text-rose-700 bg-rose-100 p-3 rounded-xl';
+                statusMsg.classList.remove('hidden');
+                playSound('wrong');
+            }
+        }
+
+        /**
+         * 8/C. EREDMÉNY ÖSSZEÁLLÍTÁSA ÉS KÜLDÉSE E-MAILBEN
+         */
+        function buildPlainTextReport() {
+            const percent = Math.round((score / 10) * 100);
+            const nowStr = new Date().toLocaleString('hu-HU');
+            let lines = [
+                'INFORMATIKA ÉS IKT – IX. OSZTÁLY KVÍZ EREDMÉNY',
+                '==============================================',
+                `Tanuló neve: ${studentName}`,
+                `Dátum: ${nowStr}`,
+                `Elért pontszám: ${score} / 10 pont (${percent}%)`,
+                '',
+                'Részletes válaszok:'
+            ];
+
+            userHistory.forEach((item, idx) => {
+                const status = item.isCorrect ? '[HELYES]' : '[HIBÁS]';
+                lines.push(`${idx + 1}. ${status} ${item.question}`);
+                lines.push(`   Tanuló válasza: ${item.userAnswer}`);
+                if (!item.isCorrect) {
+                    lines.push(`   Helyes válasz: ${item.correctAnswer}`);
+                }
+            });
+
+            return lines.join('\n');
+        }
+
+        function sendEmailResult() {
+            const statusMsg = document.getElementById('email-status-msg');
+            const percent = Math.round((score / 10) * 100);
+            const subject = encodeURIComponent(`Informatika kvíz eredmény – ${studentName} (${score}/10, ${percent}%)`);
+            const body = encodeURIComponent(buildPlainTextReport());
+
+            statusMsg.textContent = `✅ A levelezőprogram megnyitása folyamatban (${TEACHER_DISPLAY_NAME})...`;
+            statusMsg.className = 'text-sm font-semibold mt-2 text-emerald-700';
+            statusMsg.classList.remove('hidden');
+
+            window.location.href = `mailto:${encodeURIComponent(TEACHER_EMAIL)}?subject=${subject}&body=${body}`;
+        }
+
+        function copyResultToClipboard() {
+            const reportText = buildPlainTextReport();
+            const statusMsg = document.getElementById('email-status-msg');
+            const btn = document.getElementById('copy-result-btn');
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = reportText;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+
+            btn.textContent = '✅ Kimásolva!';
+            statusMsg.textContent = '📋 Az eredmény a vágólapra került! Most már beillesztheted (Ctrl+V) bármilyen e-mailbe.';
+            statusMsg.className = 'text-sm font-semibold mt-2 text-emerald-700';
+            statusMsg.classList.remove('hidden');
+            playSound('correct');
+
+            setTimeout(() => {
+                btn.textContent = '📋 Eredmény másolása vágólapra';
+            }, 3000);
+        }
+
+        /**
+         * 9. EREDMÉNY EXPORTÁLÁSA PDF-BE (Ékezetbiztos rendereléssel)
+         */
+        function downloadPDF() {
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+                // Magyar ékezetes karakterek biztonságos megjelenítése a standard PDF betűtípushoz
+                // (Ha a böngésző Canvas-alapú szövegrajzolást használunk, minden magyar ékezet 100%-osan tökéletes lesz!)
+                const canvas = document.createElement('canvas');
+                const scale = 2; // Nagy felbontás a kristálytiszta PDF-hez
+                const pageWidthPx = 794 * scale;
+                const pageHeightPx = 1123 * scale;
+                canvas.width = pageWidthPx;
+                canvas.height = pageHeightPx;
+                const ctx = canvas.getContext('2d');
+
+                function newCanvasPage() {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, pageWidthPx, pageHeightPx);
+                }
+
+                function drawWrappedText(text, x, y, maxWidth, lineHeight, font, color) {
+                    ctx.font = font;
+                    ctx.fillStyle = color;
+                    const words = String(text).split(' ');
+                    let line = '';
+                    let currentY = y;
+
+                    for (let n = 0; n < words.length; n++) {
+                        const testLine = line + words[n] + ' ';
+                        const metrics = ctx.measureText(testLine);
+                        if (metrics.width > maxWidth && n > 0) {
+                            ctx.fillText(line.trim(), x, currentY);
+                            line = words[n] + ' ';
+                            currentY += lineHeight;
+                        } else {
+                            line = testLine;
+                        }
+                    }
+                    ctx.fillText(line.trim(), x, currentY);
+                    return currentY + lineHeight;
+                }
+
+                newCanvasPage();
+
+                // Fejléc sáv
+                ctx.fillStyle = '#4f46e5';
+                ctx.fillRect(0, 0, pageWidthPx, 170);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 38px Inter, Arial, sans-serif';
+                ctx.fillText('Informatika és IKT – IX. osztály', 60, 75);
+
+                ctx.font = '24px Inter, Arial, sans-serif';
+                ctx.fillStyle = '#e0e7ff';
+                ctx.fillText('Interaktív Tudáspróba Eredménykimutatás', 60, 125);
+
+                // Tanuló adatai és összegzés
+                const nowStr = new Date().toLocaleString('hu-HU');
+                const percent = Math.round((score / 10) * 100);
+
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(60, 200, pageWidthPx - 120, 160);
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(60, 200, pageWidthPx - 120, 160);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 26px Inter, Arial, sans-serif';
+                ctx.fillText(`Tanuló neve: ${studentName}`, 90, 250);
+
+                ctx.font = '22px Inter, Arial, sans-serif';
+                ctx.fillStyle = '#334155';
+                ctx.fillText(`Dátum és időpont: ${nowStr}`, 90, 295);
+
+                ctx.font = 'bold 24px Inter, Arial, sans-serif';
+                ctx.fillStyle = '#047857';
+                ctx.fillText(`Elért pontszám: ${score} / 10 pont (${percent}%)`, 90, 340);
+
+                // Kérdések listázása
+                let cursorY = 410;
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 28px Inter, Arial, sans-serif';
+                ctx.fillText('Részletes válaszok:', 60, cursorY);
+                cursorY += 45;
+
+                userHistory.forEach((item, idx) => {
+                    // Oldaltörés ellenőrzése
+                    if (cursorY > pageHeightPx - 260) {
+                        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                        doc.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+                        doc.addPage();
+                        newCanvasPage();
+                        cursorY = 90;
+                    }
+
+                    // Kérdés címe
+                    cursorY = drawWrappedText(
+                        `${idx + 1}. ${item.question}`,
+                        60,
+                        cursorY,
+                        pageWidthPx - 120,
+                        30,
+                        'bold 21px Inter, Arial, sans-serif',
+                        '#1e293b'
+                    );
+
+                    // Tanuló válasza
+                    const statusLabel = item.isCorrect ? '[HELYES]' : '[HIBÁS]';
+                    const statusColor = item.isCorrect ? '#047857' : '#be123c';
+                    cursorY = drawWrappedText(
+                        `${statusLabel} Tanuló válasza: ${item.userAnswer}`,
+                        80,
+                        cursorY + 4,
+                        pageWidthPx - 140,
+                        28,
+                        'bold 20px Inter, Arial, sans-serif',
+                        statusColor
+                    );
+
+                    // Helyes válasz kiírása
+                    cursorY = drawWrappedText(
+                        `Helyes válasz: ${item.correctAnswer}`,
+                        80,
+                        cursorY + 2,
+                        pageWidthPx - 140,
+                        28,
+                        '20px Inter, Arial, sans-serif',
+                        '#475569'
+                    );
+
+                    // Elválasztó vonal
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(60, cursorY + 8);
+                    ctx.lineTo(pageWidthPx - 60, cursorY + 8);
+                    ctx.stroke();
+
+                    cursorY += 32;
+                });
+
+                const finalImg = canvas.toDataURL('image/jpeg', 0.95);
+                doc.addImage(finalImg, 'JPEG', 0, 0, 210, 297);
+
+                const safeFileName = studentName.replace(/[^a-zA-Z0-9áéíóöőúüűÁÉÍÓÖŐÚÜŰ_-]/g, '_');
+                doc.save(`Informatika_Kviz_Eredmeny_${safeFileName}.pdf`);
+            } catch (err) {
+                console.error('PDF generálási hiba:', err);
+            }
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
